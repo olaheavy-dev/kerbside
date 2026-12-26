@@ -34,7 +34,8 @@ function focusNewPage() {
     const target = heading ?? findVisible("main");
     if (target && target !== active) {
       target.tabIndex = -1;
-      target.focus();
+      // Only the first move scrolls: by the second one, the person may be reading further down.
+      target.focus({ preventScroll: placed !== null });
       placed = target;
     }
     if (heading) stop();

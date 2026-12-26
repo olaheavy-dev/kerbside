@@ -79,8 +79,11 @@ describe("the error page", () => {
         const { rerender } = render(<SlowPage isLoaded={false} />);
         tryAgain();
         await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
+        const focus = vi.spyOn(HTMLElement.prototype, "focus");
         rerender(<SlowPage isLoaded />);
         await waitFor(() => expect(screen.getByRole("heading")).toHaveFocus());
+        expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+        focus.mockRestore();
       });
 
       it("does not take the focus back from a person who has moved on", async () => {
@@ -112,7 +115,7 @@ describe("the error page", () => {
       );
       triesLeft = 1;
       tryAgain();
-      expect(screen.getByRole("heading")).toHaveTextContent("Something went wrong");
+      await waitFor(() => expect(screen.getByText("Something went wrong")).toHaveFocus());
       triesLeft = 0;
       tryAgain();
       await waitFor(() => expect(screen.getByText("It works")).toHaveFocus());
