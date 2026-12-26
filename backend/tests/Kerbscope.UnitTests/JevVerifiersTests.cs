@@ -3,6 +3,7 @@ using System.Text.Json;
 using Kerbscope.Core.Models;
 using Kerbscope.Core.Verifiers;
 using Kerbscope.Infrastructure.Providers;
+using static System.FormattableString;
 
 namespace Kerbscope.UnitTests;
 
@@ -404,6 +405,7 @@ public sealed class JevVerifiersTests
         var dayAfter = JevVerifiers.VerifyCraEligibility(
             purchaseDate, last.AddDays(1), SellerType.Dealer, PaymentMethod.Cash, today: last.AddDays(1));
         Assert.Equal(CraTier.BeyondSixMonths, dayAfter.Tier);
+        Assert.Contains("usually 6 years, or 5 years in Scotland", dayAfter.Summary, StringComparison.Ordinal);
         Assert.Equal(last, dayAfter.LastDayOfSixMonths);
     }
 
@@ -522,6 +524,7 @@ public sealed class JevVerifiersTests
 
         var newCar = await provider.LookupVehicleAsync("NK25 ZTI");
         Assert.Equal(Math.Max(2025, year - 2), newCar!.YearOfManufacture);
+        Assert.Equal(Invariant($"{newCar.YearOfManufacture}-06"), newCar.MonthOfFirstRegistration);
         var profile = await provider.GetVehicleMotProfileAsync("NK25 ZTI");
         Assert.Empty(profile!.Tests);
     }

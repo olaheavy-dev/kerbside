@@ -1,6 +1,23 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { MAIN_ACTION_CLASS, OTHER_ACTION_CLASS, Recovery } from "@/components/Recovery";
+
+/**
+ * The button goes away when the page works again, and the browser then forgets where the person was.
+ * A keyboard or a screen reader goes on from the new page's heading.
+ */
+function focusNewPage() {
+  if (document.activeElement && document.activeElement !== document.body) return;
+  // Next.js keeps earlier pages in the document, hidden.
+  const heading = [...document.querySelectorAll<HTMLElement>("main h1")].find(
+    (each) => !each.closest('[style*="display: none"]'),
+  );
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus();
+}
 
 /**
  * What error.tsx and global-error.tsx show. Never the error's message: from a Server Component it
@@ -12,6 +29,14 @@ export function ErrorMessage({ error, retry }: { error: unknown; retry: () => vo
     error instanceof Error && "digest" in error && typeof error.digest === "string"
       ? error.digest
       : undefined;
+  const isRetried = useRef(false);
+  useEffect(
+    () => () => {
+      // One frame later, the new page is there and has put the focus where it wants it.
+      if (isRetried.current) requestAnimationFrame(focusNewPage);
+    },
+    [],
+  );
   return (
     <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col justify-center px-4 sm:px-8">
       <Recovery
@@ -19,7 +44,14 @@ export function ErrorMessage({ error, retry }: { error: unknown; retry: () => vo
         isAlert
         actions={
           <>
-            <button type="button" onClick={() => retry()} className={MAIN_ACTION_CLASS}>
+            <button
+              type="button"
+              onClick={() => {
+                isRetried.current = true;
+                retry();
+              }}
+              className={MAIN_ACTION_CLASS}
+            >
               Try again
             </button>
             {/* A plain link loads the whole page again, which also clears what went wrong. */}

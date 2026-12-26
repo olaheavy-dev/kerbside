@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { type ReactNode, useState } from "react";
 
 import { ErrorMessage } from "./error-message";
 
@@ -30,5 +31,49 @@ describe("the error page", () => {
     render(<ErrorMessage error={new Error("x")} retry={retry} />);
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledOnce();
+  });
+
+  describe("after Try again works", () => {
+    function Page({ children }: { children: ReactNode }) {
+      const [isBroken, setIsBroken] = useState(true);
+      return isBroken ? (
+        <ErrorMessage error={new Error("x")} retry={() => setIsBroken(false)} />
+      ) : (
+        <main>{children}</main>
+      );
+    }
+    const tryAgain = () => {
+      const button = screen.getByRole("button", { name: "Try again" });
+      button.focus();
+      fireEvent.click(button);
+    };
+
+    it("moves the focus to the page's heading, not to the start of the page", async () => {
+      render(
+        <>
+          <main style={{ display: "none" }}>
+            <h1>An earlier page</h1>
+          </main>
+          <Page>
+            <h1>Check a garage quote</h1>
+          </Page>
+        </>,
+      );
+      tryAgain();
+      const heading = await screen.findByRole("heading", { name: "Check a garage quote" });
+      await waitFor(() => expect(heading).toHaveFocus());
+    });
+
+    it("leaves the focus where the page itself put it", async () => {
+      render(
+        <Page>
+          <h1>Your car</h1>
+          <input aria-label="Plate" autoFocus />
+        </Page>,
+      );
+      tryAgain();
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      expect(screen.getByLabelText("Plate")).toHaveFocus();
+    });
   });
 });

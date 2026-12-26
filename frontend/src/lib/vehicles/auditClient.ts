@@ -19,6 +19,8 @@ export interface DvlaVehicleRecord {
   dateOfLastV5CIssued: string | null;
   markedForExport: boolean | null;
   monthOfFirstRegistration: string | null;
+  /** DVLA's type of vehicle. "M1" is a car. */
+  typeApproval?: string | null;
 }
 
 export interface MotDefect {

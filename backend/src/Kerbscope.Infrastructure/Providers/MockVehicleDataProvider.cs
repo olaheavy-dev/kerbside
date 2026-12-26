@@ -1,6 +1,7 @@
 using Kerbscope.Core.Interfaces;
 using Kerbscope.Core.Models;
 using Kerbscope.Core.Verifiers;
+using static System.FormattableString;
 
 namespace Kerbscope.Infrastructure.Providers;
 
@@ -39,7 +40,7 @@ public sealed class MockVehicleDataProvider(TimeProvider? clock = null) : IDvlaV
         // plate would be too old: the plate then needs changing too.
         [NewCarKey] = new DvlaVehicleRecord(
             "NK25 ZTI", "KIA", "PICANTO", null, "RED", "PETROL",
-            998, 110, "EURO 6", "Taxed", "No details held by DVLA", "hatchback"),
+            998, 110, "EURO 6", "Taxed", "No details held by DVLA", "hatchback", TypeApproval: "M1"),
         ["WN16VDI"] = new DvlaVehicleRecord(
             "WN16 VDI", "FORD", "TRANSIT CUSTOM", 2016, "WHITE", "DIESEL",
             1995, 157, "EURO 6", "Taxed", "Valid", "van"),
@@ -108,11 +109,13 @@ public sealed class MockVehicleDataProvider(TimeProvider? clock = null) : IDvlaV
     {
         var key = JevVerifiers.NormaliseRegistration(registrationNumber);
         var vehicle = Vehicles.GetValueOrDefault(key);
+        var newCarYear = Math.Max(2025, JevVerifiers.GetUkToday(_clock).Year - 2);
         return Task.FromResult(vehicle is null
             ? null
             : vehicle with
             {
-                YearOfManufacture = key == NewCarKey ? Math.Max(2025, JevVerifiers.GetUkToday(_clock).Year - 2) : vehicle.YearOfManufacture,
+                YearOfManufacture = key == NewCarKey ? newCarYear : vehicle.YearOfManufacture,
+                MonthOfFirstRegistration = key == NewCarKey ? Invariant($"{newCarYear}-06") : null,
                 MotExpiryDate = CurrentHistory(key) is [.., var latest] ? latest.ExpiryDate : null
             });
     }

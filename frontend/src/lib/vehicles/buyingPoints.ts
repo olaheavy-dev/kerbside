@@ -6,8 +6,9 @@ import {
   motValidUntil,
   saysNotValid,
   todayInUk,
+  wasMotHistoryRead,
 } from "@/lib/vehicles/checks";
-import { formatDate } from "@/lib/vehicles/dates";
+import { formatDate, formatMonth } from "@/lib/vehicles/dates";
 import { isFixedDuringTest, latestFaults, type Fault } from "@/lib/vehicles/faults";
 import { motResultTone, severityTone } from "@/lib/vehicles/severity";
 
@@ -45,6 +46,23 @@ export function pricePoints(audit: VehicleAuditResponse): PricePoint[] {
     }));
 }
 
+/**
+ * GOV.UK gives "the third anniversary of its registration" for Great Britain:
+ * https://www.gov.uk/getting-an-mot/when-to-get-an-mot
+ * Only for a car with no test on record, because other vehicles have other rules. Northern Ireland has
+ * its own rule, and no record says where a car is kept. DVLA gives the month and not the day.
+ */
+function firstMotDue(audit: VehicleAuditResponse, today: string): string | null {
+  const { typeApproval, monthOfFirstRegistration, motExpiryDate } = audit.vehicle;
+  const isUntested = wasMotHistoryRead(audit) && audit.motHistory.length === 0 && !motExpiryDate;
+  const registered = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(monthOfFirstRegistration ?? "");
+  if (!isUntested || !registered || typeApproval?.trim().toUpperCase() !== "M1") return null;
+
+  const due = `${Number(registered[1]) + 3}-${registered[2]}`;
+  if (due < today.slice(0, 7)) return null;
+  return `The first MOT is due in ${formatMonth(due)} in England, Scotland and Wales. We worked this out from the month the car was first registered. Northern Ireland has a different rule.`;
+}
+
 function nextMotDue(audit: VehicleAuditResponse, today: string): string {
   const problem = motProblem(audit, today);
   // No "it needs a new one": some cars, such as historic ones, need no MOT.
@@ -55,7 +73,9 @@ function nextMotDue(audit: VehicleAuditResponse, today: string): string {
     return `DVSA has a pass that lasts until ${formatDate(pass.expiryDate)}, but DVLA says the MOT is not valid.`;
   }
   const until = motValidUntil(audit, today);
-  if (!until) return "The records do not say when the next MOT is due.";
+  if (!until) {
+    return firstMotDue(audit, today) ?? "The records do not say when the next MOT is due.";
+  }
   const latest = audit.motHistory.at(-1);
   return latest && motResultTone(latest.result) === "fail"
     ? `The latest MOT we could read was a fail. DVLA says that an MOT is valid until ${formatDate(until)}.`

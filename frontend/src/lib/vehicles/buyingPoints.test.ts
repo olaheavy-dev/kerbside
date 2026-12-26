@@ -27,7 +27,7 @@ const mot = (
 });
 const car = (
   motHistory: MotTestRecord[],
-  vehicle: { motStatus?: string; motExpiryDate?: string | null } = {},
+  vehicle: Partial<VehicleAuditResponse["vehicle"]> = {},
   motHistoryRead = true,
 ) =>
   ({
@@ -141,6 +141,39 @@ describe("beforeNextMot", () => {
     ],
   ])("says when it is due: %s", (_, audit, due) => {
     expect(beforeNextMot(audit, TODAY).due).toBe(due);
+  });
+
+  describe("a car that is too new for an MOT", () => {
+    const NOT_KNOWN = "The records do not say when the next MOT is due.";
+    const newCar = {
+      motStatus: "No details held by DVLA",
+      monthOfFirstRegistration: "2025-06",
+      typeApproval: "M1",
+    };
+    const due = (vehicle = {}, tests: MotTestRecord[] = [], isRead = true) =>
+      beforeNextMot(car(tests, { ...newCar, ...vehicle }, isRead), TODAY).due;
+
+    it("works out the month of the first MOT, and says so", () => {
+      expect(due()).toBe(
+        "The first MOT is due in June 2028 in England, Scotland and Wales. We worked this out from the month the car was first registered. Northern Ireland has a different rule.",
+      );
+      expect(due({ monthOfFirstRegistration: "2023-12" })).toContain("due in December 2026 in");
+    });
+
+    it.each([
+      ["the month has passed", { monthOfFirstRegistration: "2023-11" }],
+      ["there is no month", { monthOfFirstRegistration: null }],
+      ["the month is not a real one", { monthOfFirstRegistration: "2025-13" }],
+      ["it is a van", { typeApproval: "N1" }],
+      ["the type is not known", { typeApproval: null }],
+    ])("gives no date when %s", (_, vehicle) => {
+      expect(due(vehicle)).toBe(NOT_KNOWN);
+    });
+
+    it("gives no date when a test is on record, or the history could not be read", () => {
+      expect(due({}, [mot("2026-06-01", [], "UNKNOWN")])).toBe(NOT_KNOWN);
+      expect(due({}, [], false)).toBe(NOT_KNOWN);
+    });
   });
 
   it("counts the open faults that are not on this list", () => {

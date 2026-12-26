@@ -42,7 +42,10 @@ const CARS = [
     plate: "NK25ZTI",
     name: /Kia Picanto/,
     answer: "Nothing worrying found, but we could not check everything",
-    also: ["There are no MOT tests on record for this car."],
+    also: [
+      "There are no MOT tests on record for this car.",
+      /The first MOT is due in June 20\d\d in England, Scotland and Wales\./,
+    ],
   },
   {
     plate: "WN16VDI",
