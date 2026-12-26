@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { ErrorBoundary } from "next/dist/client/components/error-boundary";
 import { type ReactNode, useState } from "react";
 
 import { ErrorMessage } from "./error-message";
@@ -62,6 +63,59 @@ describe("the error page", () => {
       tryAgain();
       const heading = await screen.findByRole("heading", { name: "Check a garage quote" });
       await waitFor(() => expect(heading).toHaveFocus());
+    });
+
+    describe("on a page that is still loading", () => {
+      function SlowPage({ isLoaded }: { isLoaded: boolean }) {
+        return (
+          <Page>
+            {isLoaded ? <h1>2025 Kia Picanto</h1> : <p>Getting the records</p>}
+            <a href="/quote">Garage quote</a>
+          </Page>
+        );
+      }
+
+      it("waits in the main part, then goes to the heading", async () => {
+        const { rerender } = render(<SlowPage isLoaded={false} />);
+        tryAgain();
+        await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
+        rerender(<SlowPage isLoaded />);
+        await waitFor(() => expect(screen.getByRole("heading")).toHaveFocus());
+      });
+
+      it("does not take the focus back from a person who has moved on", async () => {
+        const { rerender } = render(<SlowPage isLoaded={false} />);
+        tryAgain();
+        await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
+        screen.getByRole("link").focus();
+        rerender(<SlowPage isLoaded />);
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        expect(screen.getByRole("link")).toHaveFocus();
+      });
+    });
+
+    it("goes to the message again when the page breaks again, with Next.js's own retry", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      let triesLeft = 2;
+      function Breaks() {
+        if (triesLeft > 0) throw new Error("x");
+        return (
+          <main>
+            <h1>It works</h1>
+          </main>
+        );
+      }
+      render(
+        <ErrorBoundary errorComponent={ErrorMessage}>
+          <Breaks />
+        </ErrorBoundary>,
+      );
+      triesLeft = 1;
+      tryAgain();
+      expect(screen.getByRole("heading")).toHaveTextContent("Something went wrong");
+      triesLeft = 0;
+      tryAgain();
+      await waitFor(() => expect(screen.getByText("It works")).toHaveFocus());
     });
 
     it("leaves the focus where the page itself put it", async () => {

@@ -6,10 +6,11 @@ import { wasMotHistoryRead } from "@/lib/vehicles/checks";
 
 // What an MOT does not cover: GOV.UK, "Getting an MOT: the MOT test".
 const MOT_TEST_URL = "https://www.gov.uk/getting-an-mot/the-mot-test";
+const FIRST_MOT_URL = "https://www.gov.uk/getting-an-mot/when-to-get-an-mot";
 
 /** When the next MOT is due, with a short list from this car's own record behind it. */
 export function NextMot({ audit }: { audit: VehicleAuditResponse }) {
-  const { due, faults, others, hasNewerTest } = beforeNextMot(audit);
+  const { due, isFirst, faults, others, hasNewerTest } = beforeNextMot(audit);
 
   return (
     <details className="group border-border-primary bg-bg-secondary rounded-lg border">
@@ -57,6 +58,16 @@ export function NextMot({ audit }: { audit: VehicleAuditResponse }) {
           This list comes from the MOT record. It is not a full inspection, and an MOT does not
           check the condition of the engine, clutch or gearbox.
         </p>
+        {isFirst ? (
+          <a
+            href={FIRST_MOT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-text-link inline-flex min-h-11 items-center self-start text-sm underline underline-offset-2"
+          >
+            When a car needs its first MOT, on GOV.UK
+          </a>
+        ) : null}
         <a
           href={MOT_TEST_URL}
           target="_blank"

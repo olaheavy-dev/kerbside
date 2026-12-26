@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-26
 **Repository:** https://github.com/olaheavy-dev/kerbscope (public)
-**Current `main`:** `3a03046`
+**Current `main`:** `59c0509`
 
 ## Where we are
 
@@ -38,6 +38,7 @@
 - **Garage quote look (#191, PR #238):** the answer about the last MOT is under each line, the car shows under the number plate, and the page has its picture.
 - **Not found, error and loading pages (#196, PR #232):** each says what happened and gives one next step. The car page can try again, and keeps places for the answer and the car while it loads.
 - **Pricing, About and Privacy pages (#200, #199, #201, PR #235):** built, with no links to them. `/pricing` says that Kerbscope is free: the version with prices is switched off in the code, and the steps for buying are #233. About and Privacy have marked boxes for the owner's words.
+- **Fewer questions (PR #207):** agents push branches and merge clean pull requests without a prompt. The owner still merges changes to permission settings.
 - **Small fixes (#234, #231, #221, #203):** the footer links stay on the screen with very large text, the focus goes to the new page after "Try again", the court time limit names Scotland's five years, and a car that is too new for an MOT shows the month its first one is due. #213 was already fixed by the chat home page.
 - **Epics:** each feature is an epic with its steps as sub-issues. The list is in [product-direction.md](product-direction.md). The first plan's issues (#1, #2, #4, #7, #8) are closed, and each names where its unfinished parts went.
 - **Real data check:** 8 real cars with 88 MOT tests, on 25 December 2026. It led to #127, #128, #129 and #130. No plates are in the project. All four are fixed (PR #133): worn pads are on the brakes, tester notes are apart from faults, a fail and a pass on the same day are both named, and ULEZ says "probably" from the car's age when DVLA gives no Euro status (not for vans).

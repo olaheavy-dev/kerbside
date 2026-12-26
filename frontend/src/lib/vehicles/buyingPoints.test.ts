@@ -143,6 +143,15 @@ describe("beforeNextMot", () => {
     expect(beforeNextMot(audit, TODAY).due).toBe(due);
   });
 
+  it("knows when the date is for a first MOT", () => {
+    const month = { monthOfFirstRegistration: "2025-06", typeApproval: "M1" };
+    expect(beforeNextMot(car([], month), TODAY).isFirst).toBe(true);
+    expect(beforeNextMot(car([], { ...month, motStatus: "Not valid" }), TODAY)).toMatchObject({
+      isFirst: false,
+      due: "The MOT is not valid.",
+    });
+  });
+
   describe("a car that is too new for an MOT", () => {
     const NOT_KNOWN = "The records do not say when the next MOT is due.";
     const newCar = {
@@ -155,7 +164,7 @@ describe("beforeNextMot", () => {
 
     it("works out the month of the first MOT, and says so", () => {
       expect(due()).toBe(
-        "The first MOT is due in June 2028 in England, Scotland and Wales. We worked this out from the month the car was first registered. Northern Ireland has a different rule.",
+        "The first MOT is due in June 2028 in England, Scotland and Wales. We worked this out from the month the car was first registered. A taxi needs one sooner, and Northern Ireland has a different rule.",
       );
       expect(due({ monthOfFirstRegistration: "2023-12" })).toContain("due in December 2026 in");
     });

@@ -4,19 +4,49 @@ import { useEffect, useRef } from "react";
 
 import { MAIN_ACTION_CLASS, OTHER_ACTION_CLASS, Recovery } from "@/components/Recovery";
 
-/**
- * The button goes away when the page works again, and the browser then forgets where the person was.
- * A keyboard or a screen reader goes on from the new page's heading.
- */
-function focusNewPage() {
-  if (document.activeElement && document.activeElement !== document.body) return;
-  // Next.js keeps earlier pages in the document, hidden.
-  const heading = [...document.querySelectorAll<HTMLElement>("main h1")].find(
+// Next.js keeps earlier pages in the document, hidden.
+const findVisible = (selector: string) =>
+  [...document.querySelectorAll<HTMLElement>(selector)].find(
     (each) => !each.closest('[style*="display: none"]'),
   );
-  if (!heading) return;
-  heading.tabIndex = -1;
-  heading.focus();
+
+const LONGEST_WAIT_MS = 15_000;
+
+/**
+ * The button goes away when the page works again, and the browser then forgets where the person was.
+ * A keyboard or a screen reader goes on from the new page's heading. A page that is still loading has
+ * no heading yet, so its main part gets the focus until the heading arrives. This stops as soon as the
+ * person, or the page itself, moves the focus.
+ */
+function focusNewPage() {
+  let placed: Element | null = null;
+  const observer = new MutationObserver(place);
+  const timer = setTimeout(stop, LONGEST_WAIT_MS);
+
+  function stop() {
+    observer.disconnect();
+    clearTimeout(timer);
+  }
+  function place() {
+    const active = document.activeElement ?? document.body;
+    if (active !== document.body && active !== placed) return stop();
+    const heading = findVisible("main h1");
+    const target = heading ?? findVisible("main");
+    if (target && target !== active) {
+      target.tabIndex = -1;
+      target.focus();
+      placed = target;
+    }
+    if (heading) stop();
+  }
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style"],
+  });
+  place();
 }
 
 /**

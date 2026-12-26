@@ -60,7 +60,7 @@ function firstMotDue(audit: VehicleAuditResponse, today: string): string | null 
 
   const due = `${Number(registered[1]) + 3}-${registered[2]}`;
   if (due < today.slice(0, 7)) return null;
-  return `The first MOT is due in ${formatMonth(due)} in England, Scotland and Wales. We worked this out from the month the car was first registered. Northern Ireland has a different rule.`;
+  return `The first MOT is due in ${formatMonth(due)} in England, Scotland and Wales. We worked this out from the month the car was first registered. A taxi needs one sooner, and Northern Ireland has a different rule.`;
 }
 
 function nextMotDue(audit: VehicleAuditResponse, today: string): string {
@@ -73,9 +73,7 @@ function nextMotDue(audit: VehicleAuditResponse, today: string): string {
     return `DVSA has a pass that lasts until ${formatDate(pass.expiryDate)}, but DVLA says the MOT is not valid.`;
   }
   const until = motValidUntil(audit, today);
-  if (!until) {
-    return firstMotDue(audit, today) ?? "The records do not say when the next MOT is due.";
-  }
+  if (!until) return "The records do not say when the next MOT is due.";
   const latest = audit.motHistory.at(-1);
   return latest && motResultTone(latest.result) === "fail"
     ? `The latest MOT we could read was a fail. DVLA says that an MOT is valid until ${formatDate(until)}.`
@@ -84,6 +82,8 @@ function nextMotDue(audit: VehicleAuditResponse, today: string): string {
 
 export interface NextMot {
   due: string;
+  /** The car is too new for an MOT, and we worked out when its first one is due. */
+  isFirst: boolean;
   /** Minor faults and advisories on the latest test, and any fault that an earlier test also had. */
   faults: Fault[];
   /** How many open faults on the latest test are not in this list. */
@@ -98,8 +98,11 @@ export function beforeNextMot(audit: VehicleAuditResponse, today = todayInUk()):
     ({ severity, seenBefore }) =>
       ["MINOR", "ADVISORY"].includes(severity.toUpperCase()) || seenBefore.length > 0,
   );
+  const problem = motProblem(audit, today);
+  const first = problem || motValidUntil(audit, today) ? null : firstMotDue(audit, today);
   return {
-    due: nextMotDue(audit, today),
+    due: first ?? nextMotDue(audit, today),
+    isFirst: first !== null,
     faults,
     others: open.length - faults.length,
     hasNewerTest: hasUnreadNewerMot(audit),

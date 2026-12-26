@@ -405,7 +405,7 @@ public sealed class JevVerifiersTests
         var dayAfter = JevVerifiers.VerifyCraEligibility(
             purchaseDate, last.AddDays(1), SellerType.Dealer, PaymentMethod.Cash, today: last.AddDays(1));
         Assert.Equal(CraTier.BeyondSixMonths, dayAfter.Tier);
-        Assert.Contains("usually 6 years, or 5 years in Scotland", dayAfter.Summary, StringComparison.Ordinal);
+        Assert.Contains("or 5 years in Scotland (Prescription and Limitation (Scotland) Act 1973 s.6)", dayAfter.Summary, StringComparison.Ordinal);
         Assert.Equal(last, dayAfter.LastDayOfSixMonths);
     }
 
