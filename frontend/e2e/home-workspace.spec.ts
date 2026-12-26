@@ -239,6 +239,26 @@ test("every page has the logo, the main links and the footer, and fits a small p
   }
 });
 
+for (const width of [768, 1024, 1280]) {
+  test(`the footer links stay on the screen with very large text at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/rights");
+    for (const size of ["100%", "200%"]) {
+      await page.evaluate((fontSize) => {
+        document.documentElement.style.fontSize = fontSize;
+      }, size);
+      const ends = await page
+        .getByRole("contentinfo")
+        .getByRole("link")
+        .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().right));
+      expect(ends).toHaveLength(4);
+      expect(Math.max(...ends), size).toBeLessThanOrEqual(width);
+    }
+  });
+}
+
 const askBox = (page: Page) => page.getByRole("textbox", { name: /number plate$/ });
 
 /** Opens the chat with a car already checked. */

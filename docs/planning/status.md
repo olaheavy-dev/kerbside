@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-26
 **Repository:** https://github.com/olaheavy-dev/kerbscope (public)
-**Current `main`:** `3a03046`
+**Current `main`:** `59c0509`
 
 ## Where we are
 
@@ -38,12 +38,13 @@
 - **Garage quote look (#191, PR #238):** the answer about the last MOT is under each line, the car shows under the number plate, and the page has its picture.
 - **Not found, error and loading pages (#196, PR #232):** each says what happened and gives one next step. The car page can try again, and keeps places for the answer and the car while it loads.
 - **Pricing, About and Privacy pages (#200, #199, #201, PR #235):** built, with no links to them. `/pricing` says that Kerbscope is free: the version with prices is switched off in the code, and the steps for buying are #233. About and Privacy have marked boxes for the owner's words.
+- **Fewer questions (PR #207):** agents push branches and merge clean pull requests without a prompt. The owner still merges changes to permission settings.
+- **Footer links with very large text (#234):** the footer links stay on the screen with very large text.
 - **Epics:** each feature is an epic with its steps as sub-issues. The list is in [product-direction.md](product-direction.md). The first plan's issues (#1, #2, #4, #7, #8) are closed, and each names where its unfinished parts went.
 - **Real data check:** 8 real cars with 88 MOT tests, on 25 December 2026. It led to #127, #128, #129 and #130. No plates are in the project. All four are fixed (PR #133): worn pads are on the brakes, tester notes are apart from faults, a fail and a pass on the same day are both named, and ULEZ says "probably" from the car's age when DVLA gives no Euro status (not for vans).
 
 ## Open pull requests
 
-- **PR #207 (fewer questions before a push or a merge):** changes `.claude/settings.json`, so the owner merges it.
 - **Held back:** ESLint 10, TypeScript 7 and the OpenTelemetry updates. The packages that use them do not support them yet (`@vercel/otel`, the ESLint plugins, `eslint-config-next` and `openapi-typescript`). #186 lists what each waits for.
 
 ## Next, in order
@@ -66,7 +67,7 @@ Later that day the owner chose "Chat first, keep pages". The home page becomes o
 2. The quote matching is right on 61 of 120 unseen lines, up from 49, and claimed too much on none of them (#216). Longer word lists add less each time, so a better score needs AI, which costs money and waits for the owner.
 3. Reading a photo or PDF of a quote (#145) needs paid AI calls, so it waits for the owner.
 4. Test the answers on Claude Haiku 5.5, which costs a tenth as much per token as the Haiku 4.5 they use now, though the same text makes about 30% more tokens.
-5. Small fixes with an issue: #234, #231, #221, #213, #203 and the two browser tests that failed once on CI (#237).
+5. Small fixes with an issue: #231, #221, #203 and the two browser tests that failed once on CI (#237).
 6. The other features in [product-direction.md](product-direction.md): comparing two cars (#151). New free data comes after the home page: safety recalls (#131), then what similar cars often fail on (#132).
 
 ## Blockers
