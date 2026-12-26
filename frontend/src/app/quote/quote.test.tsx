@@ -295,6 +295,8 @@ it("does not move the focus again when a person comes back to the page", async (
   type(PRICE, "321");
   press("Check the sums");
   const heading = await screen.findByRole("heading", { name: "The sums add up" });
+  // The page moves the focus just after the heading arrives, so wait for that first.
+  await waitFor(() => expect(heading).toHaveFocus());
   heading.blur();
   rerender(page("hidden"));
   rerender(page("visible"));
