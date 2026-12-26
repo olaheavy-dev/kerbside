@@ -6,6 +6,7 @@ Hard-to-reverse decisions get a numbered record in this folder (template: [0001]
 
 | No.                                             | Decision                                                            | Status   |
 | ----------------------------------------------- | ------------------------------------------------------------------- | -------- |
+| 2026-12-25 | Agents push branches and merge clean pull requests without a prompt | The owner said "loosen i want us to move faster, with less interuptions whilst still delievering quality and secure code". GitHub still refuses a merge into `main` until the required checks pass, and `.claude/hooks/guard-bash.py` still refuses force pushes and pushes to `main`. New packages, repository settings, template updates and merges with admin rights still prompt. |
 | [0001](0001-record-decisions.md)                | Record decisions in this folder                                     | Accepted |
 | [0002](0002-start-from-house-template.md)       | Start from the house template layers                                | Accepted |
 | [0003](0003-use-dotnet-11-backend.md)           | Use .NET 11 for the Kerbscope backend                               | Accepted |

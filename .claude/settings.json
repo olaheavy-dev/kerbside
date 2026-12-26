@@ -17,6 +17,8 @@
       "Bash(git diff *)",
       "Bash(git log *)",
       "Bash(git switch -c *)",
+      "Bash(git push *)",
+      "Bash(gh pr merge *)",
       "Bash(gh pr view *)",
       "Bash(gh pr checks *)",
       "Bash(gh pr diff *)",
@@ -24,8 +26,7 @@
       "Bash(gh issue list *)"
     ],
     "ask": [
-      "Bash(git push *)",
-      "Bash(gh pr merge *)",
+      "Bash(gh pr merge *--admin*)",
       "Bash(gh api -X *)",
       "Bash(gh api --method *)",
       "Bash(gh repo edit *)",
